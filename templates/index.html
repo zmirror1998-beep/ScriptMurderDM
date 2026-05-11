@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>剧本杀智能体</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 头部 -->
+        <header class="app-header">
+            <h1>剧本杀智能体</h1>
+            <span class="status-badge" id="statusBadge">就绪</span>
+        </header>
+
+        <!-- 主内容 -->
+        <main class="main-content">
+            <!-- 剧本列表视图 -->
+            <div class="script-list-view" id="listView">
+                <div class="welcome-card">
+                    <h2>🎭 欢迎使用剧本杀智能体</h2>
+                    <p>选择一个剧本，开始智能问答</p>
+                </div>
+                
+                <input type="text" class="search-box" id="searchBox" 
+                       placeholder="🔍 搜索剧本..." oninput="filterScripts()">
+                
+                <div class="quick-actions">
+                    <button class="quick-btn" onclick="showQuickHelp()">💡 使用提示</button>
+                </div>
+                
+                <div id="scriptList">
+                    <div class="empty-state">
+                        <div class="loading-spinner"></div>
+                        <p style="margin-top:15px;">加载中...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 问答视图 -->
+            <div class="qa-view hidden" id="qaView">
+                <div class="qa-header">
+                    <div class="qa-title">
+                        <span>📖</span>
+                        <span id="qaTitle">剧本名称</span>
+                    </div>
+                    <button class="back-btn" onclick="backToList()">← 返回</button>
+                </div>
+                
+                <div class="chat-container" id="chatContainer">
+                    <!-- 消息将在这里渲染 -->
+                </div>
+                
+                <div class="input-area">
+                    <div class="input-group">
+                        <textarea 
+                            class="message-input" 
+                            id="messageInput" 
+                            placeholder="输入问题..." 
+                            rows="1"
+                        ></textarea>
+                        <button class="send-btn" id="sendBtn">➤</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script>
+        // 搜索功能
+        function filterScripts() {
+            const query = document.getElementById('searchBox').value.trim().toLowerCase();
+            const cards = document.querySelectorAll('.script-card');
+            
+            cards.forEach(card => {
+                const name = card.dataset.name.toLowerCase();
+                card.style.display = name.includes(query) ? 'block' : 'none';
+            });
+        }
+        
+        // 自动调整输入框高度
+        document.getElementById('messageInput')?.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+    </script>
+</body>
+</html>

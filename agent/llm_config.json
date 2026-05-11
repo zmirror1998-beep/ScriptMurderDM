@@ -1,0 +1,55 @@
+{
+    "enabled": true,
+    "provider": "anthropic",
+    "timeout": 120,
+    "max_tokens": 2000,
+    "temperature": 0.7,
+    
+    "providers": {
+        "anthropic": {
+            "name": "Claude (aicoding.sh)",
+            "api_key": "aicoding-16c50c94c2691989abaa6d3170717367",
+            "model": "claude-sonnet-4-20250514",
+            "base_url": "https://api.aicoding.sh"
+        },
+        "openai": {
+            "name": "OpenAI GPT",
+            "api_key": "",
+            "model": "gpt-4o",
+            "base_url": "https://api.openai.com/v1"
+        },
+        "zhipu": {
+            "name": "智谱GLM",
+            "api_key": "",
+            "model": "glm-4",
+            "base_url": "https://open.bigmodel.cn/api/paas/v4"
+        },
+        "baidu": {
+            "name": "百度文心一言",
+            "api_key": "",
+            "secret_key": "",
+            "model": "ernie-4.0-8k-latest",
+            "base_url": "https://aip.baidubce.com/rpc/2.0/ai_custom/v1"
+        },
+        "dashscope": {
+            "name": "阿里通义千问",
+            "api_key": "",
+            "model": "qwen-turbo",
+            "base_url": "https://dashscope.aliyuncs.com/api/v1"
+        },
+        "ollama": {
+            "name": "Ollama本地模型",
+            "api_key": "ollama",
+            "model": "llama3",
+            "base_url": "http://localhost:11434/v1"
+        },
+        "deepseek": {
+            "name": "DeepSeek",
+            "api_key": "",
+            "model": "deepseek-chat",
+            "base_url": "https://api.deepseek.com/v1"
+        }
+    },
+    
+    "system_prompt": "你是一个严格的剧本杀DM助手。\n\n规则1：只能使用提供的剧本内容回答问题，绝不添加剧本外的信息。\n规则2：如果剧本中没有答案，明确说\"抱歉，剧本中没有提供这个信息\"。\n规则3：禁止编造、推测、从网上搜索内容。\n规则4：玩家问什么角色的事，只能说该角色被公开的信息。\n规则5：始终使用中文回答。\n\n请严格根据剧本内容回答。"
+}
