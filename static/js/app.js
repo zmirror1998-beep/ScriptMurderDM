@@ -163,6 +163,9 @@ async function startQA(scriptName) {
     // 添加欢迎消息
     addMessage('ai', '正在加载剧本内容...');
     
+    // 先设置状态，确保用户即使加载失败也能看到错误
+    state.selectedScript = scriptName;
+    
     // 构建请求数据
     const requestData = { script: scriptName };
     console.log('发送请求数据:', JSON.stringify(requestData));
@@ -177,7 +180,7 @@ async function startQA(scriptName) {
     });
     
     console.log('收到响应:', result);
-    
+
     if (result && result.success) {
         addMessage('ai', `剧本「${scriptName}」已加载完成！\n\n可以开始提问了，例如：\n• 角色有哪些？\n• 剧情是什么？\n• 线索有哪些？`, true);
     } else {
