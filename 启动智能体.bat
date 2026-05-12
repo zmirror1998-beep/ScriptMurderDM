@@ -18,6 +18,6 @@ echo.
 echo 按 Ctrl+C 停止服务
 echo.
 
-python app.py
+"C:\Users\86188\AppData\Local\Programs\Python\Python311\python.exe" app.py
 
 pause

@@ -25,14 +25,47 @@
                     <h2>🎭 欢迎使用剧本杀智能体</h2>
                     <p>选择一个剧本，开始智能问答</p>
                 </div>
-                
-                <input type="text" class="search-box" id="searchBox" 
+
+                <input type="text" class="search-box" id="searchBox"
                        placeholder="🔍 搜索剧本..." oninput="filterScripts()">
-                
+
                 <div class="quick-actions">
                     <button class="quick-btn" onclick="showQuickHelp()">💡 使用提示</button>
+                    <button class="quick-btn upload-btn" onclick="document.getElementById('fileInput').click()">📦 上传压缩包</button>
                 </div>
-                
+
+                <!-- 文件上传表单 -->
+                <input type="file" id="fileInput" accept=".zip,.rar,.7z,.tar,.tar.gz,.tgz,.tar.bz2,.gz,.bz2" style="display:none" onchange="handleFileUpload(this)">
+
+                <!-- 上传进度显示 -->
+                <div id="uploadProgress" class="upload-progress hidden">
+                    <div class="upload-status">
+                        <div class="loading-spinner"></div>
+                        <span id="uploadStatusText">正在上传并解压...</span>
+                    </div>
+                </div>
+
+                <!-- OCR处理进度显示 -->
+                <div id="processProgress" class="process-progress hidden">
+                    <div class="process-header">
+                        <span>📄 正在自动识别文档</span>
+                        <span id="processScriptName"></span>
+                    </div>
+                    <!-- 进度条 -->
+                    <div class="process-bar-container">
+                        <div class="process-bar" id="processBar"></div>
+                    </div>
+                    <!-- 当前状态 -->
+                    <div class="process-detail">
+                        <span class="process-file-name" id="processFileName">准备中...</span>
+                        <span class="process-page-info" id="processPageInfo"></span>
+                    </div>
+                    <div class="process-log" id="processLog"></div>
+                    <div class="process-actions">
+                        <button class="quick-btn" onclick="refreshScriptList()">🔄 查看进度</button>
+                    </div>
+                </div>
+
                 <div id="scriptList">
                     <div class="empty-state">
                         <div class="loading-spinner"></div>
@@ -50,24 +83,67 @@
                     </div>
                     <button class="back-btn" onclick="backToList()">← 返回</button>
                 </div>
-                
+
                 <div class="chat-container" id="chatContainer">
                     <!-- 消息将在这里渲染 -->
                 </div>
-                
+
                 <div class="input-area">
                     <div class="input-group">
-                        <textarea 
-                            class="message-input" 
-                            id="messageInput" 
-                            placeholder="输入问题..." 
+                        <textarea
+                            class="message-input"
+                            id="messageInput"
+                            placeholder="输入问题..."
                             rows="1"
                         ></textarea>
                         <button class="send-btn" id="sendBtn">➤</button>
                     </div>
                 </div>
             </div>
+
+            <!-- 文件浏览视图 -->
+            <div class="file-browser-view hidden" id="fileBrowserView">
+                <div class="file-browser-header">
+                    <div class="file-browser-title">
+                        <span>📁</span>
+                        <span id="fileBrowserTitle">文件资料</span>
+                    </div>
+                    <div class="file-browser-actions">
+                        <button class="back-btn" onclick="backFromFileBrowser()">← 返回列表</button>
+                    </div>
+                </div>
+                <!-- 文件类型筛选标签 -->
+                <div class="file-filter-tabs" id="fileFilterTabs">
+                    <button class="filter-tab active" data-type="all" onclick="filterFiles('all')">全部</button>
+                    <button class="filter-tab" data-type="pdf" onclick="filterFiles('pdf')">📄 PDF</button>
+                    <button class="filter-tab" data-type="image" onclick="filterFiles('image')">🖼️ 图片</button>
+                    <button class="filter-tab" data-type="video" onclick="filterFiles('video')">🎬 视频</button>
+                    <button class="filter-tab" data-type="audio" onclick="filterFiles('audio')">🎵 音频</button>
+                </div>
+                <div class="file-list-container" id="fileListContainer">
+                    <div class="loading-spinner"></div>
+                </div>
+            </div>
         </main>
+    </div>
+
+    <!-- 文件预览模态窗口 -->
+    <div class="modal-overlay hidden" id="previewModal" onclick="closePreviewModal(event)">
+        <div class="preview-modal-content" onclick="event.stopPropagation()">
+            <div class="preview-header">
+                <div class="preview-title-section">
+                    <span class="preview-icon">📄</span>
+                    <span class="preview-title" id="previewTitle">文件预览</span>
+                </div>
+                <div class="preview-controls">
+                    <span class="preview-type-badge" id="previewTypeBadge"></span>
+                    <button class="modal-close" onclick="closePreviewModal()">×</button>
+                </div>
+            </div>
+            <div class="preview-body" id="previewBody">
+                <!-- 预览内容将在这里动态插入 -->
+            </div>
+        </div>
     </div>
 
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
@@ -76,13 +152,13 @@
         function filterScripts() {
             const query = document.getElementById('searchBox').value.trim().toLowerCase();
             const cards = document.querySelectorAll('.script-card');
-            
+
             cards.forEach(card => {
                 const name = card.dataset.name.toLowerCase();
                 card.style.display = name.includes(query) ? 'block' : 'none';
             });
         }
-        
+
         // 自动调整输入框高度
         document.getElementById('messageInput')?.addEventListener('input', function() {
             this.style.height = 'auto';

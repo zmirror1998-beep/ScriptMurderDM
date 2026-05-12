@@ -23,8 +23,8 @@ body {
 .app-container {
     display: flex;
     flex-direction: column;
-    height: 100vh;
-    max-width: 1200px;
+    min-height: 100vh;
+    max-width: 100%;
     margin: 0 auto;
 }
 
@@ -393,40 +393,223 @@ body {
 @media (max-width: 768px) {
     .app-container {
         max-width: 100%;
+        height: 100vh;
     }
-    
+
     .app-header {
         padding: 12px 15px;
+        flex-shrink: 0;
     }
-    
+
     .app-header h1 {
         font-size: 1.1rem;
     }
-    
+
     .script-list-view {
         padding: 15px;
     }
-    
+
     .welcome-card {
         padding: 20px;
     }
-    
+
     .message {
         max-width: 90%;
         padding: 10px 14px;
     }
-    
+
     .input-area {
         padding: 12px 15px;
+        flex-shrink: 0;
     }
-    
+
     .message-input {
         padding: 12px 16px;
     }
-    
+
     .send-btn {
         width: 46px;
         height: 46px;
+    }
+
+    /* 文件浏览视图移动端适配 */
+    .file-browser-header {
+        padding: 10px 15px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .file-browser-title {
+        font-size: 0.9rem;
+    }
+
+    .file-filter-tabs {
+        padding: 10px 15px;
+        gap: 6px;
+    }
+
+    .filter-tab {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+
+    .file-list-container {
+        padding: 10px 15px;
+    }
+
+    .folder-row {
+        padding: 8px 12px;
+    }
+
+    .explorer-file {
+        padding: 10px 12px;
+    }
+
+    .preview-modal-content {
+        width: 95vw;
+        max-height: 95vh;
+    }
+
+    .preview-header {
+        padding: 15px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .preview-body {
+        padding: 15px;
+    }
+
+    .preview-pdf-container {
+        height: 60vh;
+    }
+
+    .preview-image {
+        max-height: 60vh;
+    }
+}
+
+/* ==================== 超小屏幕适配 ==================== */
+@media (max-width: 480px) {
+    .app-header h1 {
+        font-size: 1rem;
+    }
+
+    .welcome-card h2 {
+        font-size: 1rem;
+    }
+
+    .search-box {
+        padding: 12px 15px;
+        font-size: 0.9rem;
+    }
+
+    .quick-btn {
+        padding: 5px 10px;
+        font-size: 0.75rem;
+    }
+
+    .script-card {
+        padding: 14px;
+    }
+
+    .script-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .script-card-actions {
+        flex-direction: column;
+    }
+
+    .script-card-btn {
+        width: 100%;
+    }
+
+    .file-browser-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .file-browser-actions {
+        width: 100%;
+    }
+
+    .back-btn {
+        width: 100%;
+        text-align: center;
+    }
+
+    .filter-tabs {
+        flex-wrap: wrap;
+    }
+}
+
+/* ==================== 大屏幕适配 ==================== */
+@media (min-width: 1400px) {
+    .app-container {
+        max-width: 1400px;
+    }
+
+    .script-list-view {
+        padding: 30px 40px;
+    }
+
+    .script-card {
+        padding: 20px;
+        margin-bottom: 16px;
+    }
+
+    .script-name {
+        font-size: 1.1rem;
+    }
+
+    .chat-container {
+        padding: 30px 40px;
+    }
+
+    .message {
+        max-width: 70%;
+        padding: 15px 20px;
+    }
+
+    .message-content {
+        font-size: 1.05rem;
+    }
+
+    .message-input {
+        padding: 16px 22px;
+        font-size: 1.05rem;
+    }
+
+    .send-btn {
+        width: 56px;
+        height: 56px;
+    }
+
+    .file-browser-header {
+        padding: 15px 40px;
+    }
+
+    .file-filter-tabs {
+        padding: 15px 40px;
+    }
+
+    .file-list-container {
+        padding: 20px 40px;
+    }
+
+    .folder-row {
+        padding: 12px 18px;
+    }
+
+    .explorer-file {
+        padding: 14px 20px;
+    }
+
+    .preview-modal-content {
+        max-width: 1200px;
     }
 }
 
@@ -455,20 +638,38 @@ body {
 
 /* ==================== 滚动条样式 ==================== */
 ::-webkit-scrollbar {
-    width: 6px;
+    width: 10px;
+    height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-    background: transparent;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 5px;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 3px;
+    background: linear-gradient(180deg, rgba(233, 69, 96, 0.6), rgba(233, 69, 96, 0.3));
+    border-radius: 5px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.3);
+    background: linear-gradient(180deg, rgba(233, 69, 96, 0.8), rgba(233, 69, 96, 0.5));
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:active {
+    background: linear-gradient(180deg, #e94560, #ff6b6b);
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+::-webkit-scrollbar-button {
+    display: none;
 }
 
 /* ==================== 快速操作按钮 ==================== */
@@ -551,4 +752,649 @@ body {
 
 .modal-btn:hover {
     opacity: 0.9;
+}
+
+/* ==================== 文件上传样式 ==================== */
+.upload-btn {
+    background: rgba(85, 239, 196, 0.2);
+    border-color: rgba(85, 239, 196, 0.4);
+    color: #55efc4;
+}
+
+.upload-btn:hover {
+    background: rgba(85, 239, 196, 0.3);
+}
+
+.upload-progress {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 15px;
+    text-align: center;
+}
+
+.upload-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #aaa;
+}
+
+.upload-status .loading-spinner {
+    width: 24px;
+    height: 24px;
+    border-width: 2px;
+}
+
+/* ==================== OCR处理进度样式 ==================== */
+.process-progress {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(85, 239, 196, 0.3);
+    border-radius: 12px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.process-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    color: #55efc4;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+/* 进度条 */
+.process-bar-container {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.process-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #55efc4, #00b894);
+    border-radius: 4px;
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+/* 处理详情 */
+.process-detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+}
+
+.process-file-name {
+    color: #fff;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+    margin-right: 10px;
+}
+
+.process-page-info {
+    color: #55efc4;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    background: rgba(85, 239, 196, 0.15);
+    padding: 3px 10px;
+    border-radius: 12px;
+}
+
+.process-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* ==================== 处理日志样式 ==================== */
+.process-log {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+    max-height: 150px;
+    overflow-y: auto;
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: 0.8rem;
+}
+
+.process-log-item {
+    color: #55efc4;
+    padding: 3px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.process-log-item:last-child {
+    border-bottom: none;
+}
+
+.process-log-item.error {
+    color: #e94560;
+}
+
+.process-log-item.info {
+    color: #74b9ff;
+}
+
+/* ==================== 文件目录模态窗口样式 ==================== */
+.file-modal-content {
+    max-width: 700px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.file-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 25px;
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.file-modal-title {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.file-modal-icon {
+    font-size: 2rem;
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #e94560, #ff6b6b);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.file-modal-title h3 {
+    margin: 0;
+    color: #fff;
+    font-size: 1.2rem;
+}
+
+.file-modal-subtitle {
+    margin: 4px 0 0 0;
+    color: #888;
+    font-size: 0.85rem;
+}
+
+/* 文件类型筛选标签 */
+.file-filter-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 15px 25px;
+    background: rgba(0, 0, 0, 0.2);
+    overflow-x: auto;
+    flex-shrink: 0;
+}
+
+.filter-tab {
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    color: #aaa;
+    font-size: 0.85rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+}
+
+.filter-tab:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+.filter-tab.active {
+    background: linear-gradient(135deg, #e94560, #ff6b6b);
+    border-color: transparent;
+    color: white;
+}
+
+.modal-close {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: #888;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.modal-close:hover {
+    background: rgba(233, 69, 96, 0.3);
+    color: #e94560;
+}
+
+.file-list-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 15px 25px;
+}
+
+/* ==================== 文件浏览器样式（现代化 Finder 风格） ==================== */
+.file-explorer {
+    padding: 10px 0;
+}
+
+.explorer-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    color: #666;
+}
+
+.explorer-empty-icon {
+    font-size: 4rem;
+    margin-bottom: 15px;
+    opacity: 0.5;
+}
+
+.explorer-empty-text {
+    font-size: 1rem;
+    color: #888;
+}
+
+/* 文件夹样式 */
+.explorer-folder {
+    margin-bottom: 4px;
+}
+
+.folder-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: linear-gradient(135deg, rgba(233, 69, 96, 0.15), rgba(255, 107, 107, 0.08));
+    border: 1px solid rgba(233, 69, 96, 0.2);
+}
+
+.folder-row:hover {
+    background: linear-gradient(135deg, rgba(233, 69, 96, 0.25), rgba(255, 107, 107, 0.15));
+    border-color: rgba(233, 69, 96, 0.4);
+    transform: translateX(4px);
+}
+
+.folder-toggle {
+    font-size: 0.7rem;
+    color: #e94560;
+    width: 16px;
+    transition: transform 0.2s ease;
+}
+
+.explorer-folder.expanded > .folder-row .folder-toggle {
+    transform: rotate(90deg);
+}
+
+.folder-icon {
+    font-size: 1.3rem;
+}
+
+.folder-name {
+    flex: 1;
+    color: #fff;
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.folder-count {
+    font-size: 0.8rem;
+    color: #888;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 3px 10px;
+    border-radius: 12px;
+}
+
+.folder-children {
+    padding-left: 30px;
+    margin-top: 4px;
+}
+
+/* 文件样式 */
+.explorer-file {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    margin: 3px 0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid transparent;
+}
+
+.explorer-file:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.1);
+    transform: translateX(6px);
+}
+
+.explorer-file:hover .file-arrow {
+    opacity: 1;
+    transform: translateX(4px);
+}
+
+.file-icon {
+    font-size: 1.8rem;
+    width: 40px;
+    text-align: center;
+}
+
+.file-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.file-name {
+    color: #e0e0e0;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.file-meta {
+    font-size: 0.8rem;
+    color: #666;
+}
+
+.file-arrow {
+    font-size: 1.5rem;
+    color: #444;
+    opacity: 0;
+    transition: all 0.2s ease;
+}
+
+/* 筛选视图 */
+.file-explorer.filtered {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+}
+
+.file-explorer.filtered .explorer-file {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.file-explorer.filtered .file-arrow {
+    display: none;
+}
+
+/* ==================== 文件网格样式（保留） ==================== */
+.file-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 15px;
+    padding: 5px 0;
+}
+
+.file-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 15px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: center;
+}
+
+.file-card:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-3px);
+    border-color: rgba(233, 69, 96, 0.5);
+    box-shadow: 0 8px 25px rgba(233, 69, 96, 0.15);
+}
+
+.file-card-icon {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    display: block;
+}
+
+.file-card-name {
+    color: #eee;
+    font-size: 0.85rem;
+    word-break: break-all;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.file-card-ext {
+    color: #666;
+    font-size: 0.75rem;
+    margin-top: 5px;
+}
+
+/* ==================== 文件预览模态窗口样式 ==================== */
+.preview-modal-content {
+    max-width: 900px;
+    max-height: 90vh;
+    width: 90vw;
+    display: flex;
+    flex-direction: column;
+    background: #1a1a2e;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 25px;
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.preview-title-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.preview-icon {
+    font-size: 1.5rem;
+}
+
+.preview-title {
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+.preview-type-badge {
+    padding: 4px 10px;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.preview-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #0a0a12;
+}
+
+.preview-text {
+    color: #ccc;
+    font-size: 0.9rem;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    word-break: break-word;
+    width: 100%;
+    max-width: 800px;
+}
+
+.preview-image-container {
+    max-width: 100%;
+    max-height: 70vh;
+    display: flex;
+    justify-content: center;
+}
+
+.preview-image {
+    max-width: 100%;
+    max-height: 70vh;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.preview-pdf-container {
+    width: 100%;
+    height: 70vh;
+}
+
+.preview-pdf-container iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 8px;
+}
+
+.preview-media-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+}
+
+.preview-media-container .media-icon {
+    font-size: 4rem;
+}
+
+.preview-audio {
+    width: 100%;
+    max-width: 500px;
+}
+
+.preview-video {
+    width: 100%;
+    max-height: 60vh;
+    border-radius: 12px;
+}
+
+/* ==================== 剧本卡片操作按钮 ==================== */
+.script-card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.script-card-btn {
+    flex: 1;
+    padding: 6px 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    color: #aaa;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.script-card-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #eee;
+}
+
+.script-card-btn.primary {
+    background: rgba(233, 69, 96, 0.2);
+    border-color: rgba(233, 69, 96, 0.3);
+    color: #e94560;
+}
+
+.script-card-btn.primary:hover {
+    background: rgba(233, 69, 96, 0.3);
+}
+
+/* ==================== 文件浏览视图 ==================== */
+.file-browser-view {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+.file-browser-header {
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.file-browser-title {
+    font-size: 0.95rem;
+    color: #e94560;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.file-browser-actions {
+    display: flex;
+    gap: 10px;
+}
+
+/* 文件浏览视图中的筛选标签 */
+.file-browser-view .file-filter-tabs {
+    padding: 12px 20px;
+    background: rgba(0, 0, 0, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.file-browser-view .file-list-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 15px 20px;
 }

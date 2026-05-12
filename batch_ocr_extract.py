@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """
 批量OCR提取脚本 - 专门用于处理"死者在幻夜中醒来"剧本的剩余内容
+- 图片使用百度OCR
+- PDF使用easyocr
 """
 import os
 import sys
@@ -9,6 +11,7 @@ import json
 from PIL import Image
 from io import BytesIO
 from aip import AipOcr
+import easyocr
 
 # 路径配置
 BASE_DIR = r"d:\桌面\ai测试用例整理包\剧本杀智能体"
@@ -32,6 +35,9 @@ def init_ocr_client():
 
 client = init_ocr_client()
 
+# 初始化easyocr reader
+easyocr_reader = easyocr.Reader(['ch_sim', 'en'], gpu=False, verbose=False)
+
 def resize_image(image_bytes, max_pixels=4096 * 4096):
     Image.MAX_IMAGE_PIXELS = None
     img = Image.open(BytesIO(image_bytes))
@@ -48,6 +54,7 @@ def resize_image(image_bytes, max_pixels=4096 * 4096):
     return output.getvalue()
 
 def recognize_image(image_path):
+    """使用百度OCR识别图片"""
     try:
         with open(image_path, 'rb') as f:
             image_bytes = f.read()
@@ -59,6 +66,18 @@ def recognize_image(image_path):
         
         if 'words_result' in result and len(result['words_result']) > 0:
             texts = [item['words'] for item in result['words_result']]
+            return {'success': True, 'text': '\n'.join(texts), 'count': len(texts)}
+        else:
+            return {'success': False, 'text': '', 'error': 'No text found'}
+    except Exception as e:
+        return {'success': False, 'text': '', 'error': str(e)}
+
+def recognize_image_easyocr(image_bytes):
+    """使用EasyOCR识别图片"""
+    try:
+        result = easyocr_reader.readtext(image_bytes)
+        if result:
+            texts = [item[1] for item in result]
             return {'success': True, 'text': '\n'.join(texts), 'count': len(texts)}
         else:
             return {'success': False, 'text': '', 'error': 'No text found'}
@@ -93,10 +112,11 @@ def process_folder(folder_path, output_dir):
         
         result = None
         if ext in ['.pdf']:
+            # PDF使用EasyOCR
             try:
                 import fitz
                 Image.MAX_IMAGE_PIXELS = None
-                print('\n    Trying PyMuPDF...')
+                print('\n    使用PyMuPDF + EasyOCR处理PDF...')
                 doc = fitz.open(file_path)
                 all_texts = []
                 for j, page in enumerate(doc):
@@ -108,13 +128,12 @@ def process_folder(folder_path, output_dir):
                         print('[OK]')
                     else:
                         pix = page.get_pixmap(dpi=100)
-                        img_data = resize_image(pix.tobytes("jpeg"))
-                        res = client.basicAccurate(img_data)
-                        if 'words_result' in res and len(res['words_result']) > 0:
-                            texts = [item['words'] for item in res['words_result']]
+                        img_data = pix.tobytes("jpeg")
+                        res = recognize_image_easyocr(img_data)
+                        if res['success'] and res['text'].strip():
                             all_texts.append(f'=== 第 {j+1} 页 ===')
-                            all_texts.append('\n'.join(texts))
-                            print(f'[OK] ({len(res["words_result"])} 行)')
+                            all_texts.append(res['text'])
+                            print(f'[OK] ({res["count"]} 行)')
                         else:
                             print('[无文字]')
                 doc.close()
@@ -122,6 +141,7 @@ def process_folder(folder_path, output_dir):
             except Exception as e:
                 result = {'success': False, 'text': '', 'error': str(e)}
         else:
+            # 图片使用百度OCR
             result = recognize_image(file_path)
         
         # 保存结果

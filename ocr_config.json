@@ -1,7 +1,7 @@
 {
     "provider": "baidu",
-    "baidu_app_id": "123194503",
-    "baidu_api_key": "8jz067oAVb19kTvP2bfE5jvl",
-    "baidu_secret_key": "kGx74qYbemhrZMlIiyr6aFCQt0P23hBO",
+    "baidu_app_id": "123253682",
+    "baidu_api_key": "vihG19IQpd1ZOzzSKoxp7nCC",
+    "baidu_secret_key": "zJnXyd1I9VMHAg5VvFV9ekSjac9GruyE",
     "ocr_enabled": true
 }
