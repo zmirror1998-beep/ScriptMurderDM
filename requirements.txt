@@ -1,4 +1,5 @@
 baidu-aip>=4.16.13
+chardet>=5.0.0
 easyocr>=1.7.0
 Pillow>=9.0.0
 pdf2image>=1.16.3
@@ -8,6 +9,7 @@ PyMuPDF>=1.23.0
 flask>=2.0.0
 requests>=2.28.0
 py7zr>=0.20.0
+rarfile>=4.0.0
 openpyxl>=3.0.0
 python-pptx>=0.6.21
 SpeechRecognition>=3.16.1
@@ -15,6 +17,7 @@ pyaudio>=0.2.14
 pydub>=0.25.1
 imageio-ffmpeg>=0.6.0
 ffmpeg-python>=0.2.0
+numpy<2.0  # paddleocr 需要
 
 
 

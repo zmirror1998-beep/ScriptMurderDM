@@ -28,7 +28,7 @@ CONFIG_FILE = os.path.join(BASE_DIR, 'ocr_config.json')
 
 app = Flask(__name__)
 app.secret_key = 'juben_sha_ai_agent_2024'
-app.config['MAX_CONTENT_LENGTH'] = 500 * 1024 * 1024  # 最大上传500MB
+app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024 * 1024  # 最大上传5GB
 app.config['UPLOAD_FOLDER'] = SCRIPT_LIST_DIR
 
 # 导入LLM客户端
@@ -1330,6 +1330,102 @@ def api_ask():
             print(f"问答出错: {e}")
             return jsonify({"answer": f"抱歉，发生错误：{str(e)}"})
 
+def _decode_filename(filename):
+    """尝试正确解码ZIP文件中的文件名（处理编码问题）"""
+    if isinstance(filename, bytes):
+        # 先尝试 UTF-8
+        try:
+            return filename.decode('utf-8')
+        except UnicodeDecodeError:
+            pass
+        # 再尝试 GBK（Windows默认）
+        try:
+            return filename.decode('gbk')
+        except UnicodeDecodeError:
+            pass
+        # 最后用 latin-1（不会抛异常）
+        return filename.decode('latin-1')
+    return filename
+
+def _safe_extract_with_encoding(zip_ref, target_dir):
+    """带编码处理的ZIP解压，修复乱码文件名"""
+    for member in zip_ref.namelist():
+        # 正确解码文件名
+        correct_name = _decode_filename(member)
+        # 获取原始成员信息
+        member_info = zip_ref.getinfo(member)
+        
+        # 构造目标路径
+        target_path = os.path.join(target_dir, correct_name)
+        
+        # 如果文件名被错误解码，需要重命名
+        if member != correct_name:
+            # 创建目录（如果需要）
+            parent_dir = os.path.dirname(target_path)
+            if parent_dir and not os.path.exists(parent_dir):
+                os.makedirs(parent_dir, exist_ok=True)
+            
+            # 检查源文件/目录是否存在
+            source_path = os.path.join(target_dir, member)
+            if os.path.exists(source_path) and source_path != target_path:
+                # 重命名
+                try:
+                    os.rename(source_path, target_path)
+                except FileExistsError:
+                    os.remove(target_path)
+                    os.rename(source_path, target_path)
+        else:
+            # 正常解压
+            zip_ref.extract(member, target_dir)
+
+def _walk_and_fix_encoding(target_dir):
+    """遍历目录，修复乱码的文件和目录名"""
+    # 获取所有文件（递归）
+    all_items = []
+    for root, dirs, files in os.walk(target_dir):
+        for d in dirs:
+            all_items.append((os.path.join(root, d), 'dir'))
+        for f in files:
+            all_items.append((os.path.join(root, f), 'file'))
+    
+    # 按路径长度降序处理（先处理子目录）
+    all_items.sort(key=lambda x: len(x[0]), reverse=True)
+    
+    for old_path, item_type in all_items:
+        # 尝试用各种编码解码
+        parent = os.path.dirname(old_path)
+        old_basename = os.path.basename(old_path)
+        
+        # 如果看起来已经是正常的中文（包含合理字符），跳过
+        # 检测乱码特征：全是不可见字符或特殊符号
+        try:
+            # 尝试检测是否是乱码
+            is_garbled = False
+            for c in old_basename:
+                code = ord(c)
+                # 检测是否是乱码字符范围
+                if (0x2500 <= code <= 0x2777 or  # BOX DRAWINGS 和块元素
+                    c in '╔╗║╝╚╠╣╦╩╬'):  # 常见乱码字符
+                    is_garbled = True
+                    break
+            
+            if is_garbled:
+                # 尝试用 UTF-8 重新解码
+                try:
+                    # 把当前错误解码的路径的basename取出来，尝试用UTF-8重新解码原始bytes
+                    encoded_bytes = old_basename.encode('latin-1')
+                    correct_name = encoded_bytes.decode('utf-8')
+                    
+                    if correct_name != old_basename:
+                        new_path = os.path.join(parent, correct_name)
+                        if not os.path.exists(new_path):
+                            os.rename(old_path, new_path)
+                            print(f"[编码修复] {old_basename} -> {correct_name}")
+                except Exception as e:
+                    print(f"[编码修复失败] {old_basename}: {e}")
+        except Exception as e:
+            print(f"[编码检测失败] {old_path}: {e}")
+
 @app.route('/api/upload', methods=['POST'])
 def api_upload():
     """上传并解压压缩包"""
@@ -1386,17 +1482,21 @@ def api_upload():
                     members = zip_ref.namelist()
                     for member in members:
                         # 移除危险路径遍历
-                        member_name = os.path.basename(member)
+                        member_name = os.path.basename(_decode_filename(member))
                         if member_name:
                             total_files += 1
                     
-                    zip_ref.extractall(target_dir)
+                    # 使用带编码处理的解压
+                    _safe_extract_with_encoding(zip_ref, target_dir)
                     extracted = True
+                    
+                    # 修复乱码文件名
+                    _walk_and_fix_encoding(target_dir)
             except zipfile.BadZipFile:
                 return jsonify({"success": False, "error": "无效的ZIP文件"})
         
-        # TAR / TAR.GZ / TGZ / TAR.BZ2 格式
-        elif ext.endswith(('.tar', '.tar.gz', '.tgz', '.tar.bz2', '.gz', '.bz2')):
+        # TAR / TAR.GZ / TGZ / TAR.BZ2 / XZ 格式
+        elif ext.endswith(('.tar', '.tar.gz', '.tgz', '.tar.bz2', '.gz', '.bz2', '.tar.xz', '.txz')):
             try:
                 if tarfile.is_tarfile(temp_path):
                     with tarfile.open(temp_path, 'r:*') as tar_ref:
@@ -1406,38 +1506,105 @@ def api_upload():
                                 total_files += 1
                         tar_ref.extractall(target_dir)
                         extracted = True
+                        # 修复TAR压缩包的乱码文件名
+                        _walk_and_fix_encoding(target_dir)
             except Exception:
-                return jsonify({"success": False, "error": "无效的TAR文件"})
-        
-        # RAR格式（尝试用zipfile解析，部分rar可兼容）
-        elif ext.endswith('.rar'):
-            try:
-                # RAR需要额外库，这里先尝试作为zip处理
-                with zipfile.ZipFile(temp_path, 'r') as zip_ref:
-                    zip_ref.extractall(target_dir)
-                    extracted = True
-            except:
-                return jsonify({
-                    "success": False, 
-                    "error": "RAR格式暂不支持，请使用ZIP格式上传。如果需要RAR支持，请安装 unrar 工具和 rarfile 库"
-                })
+                return jsonify({"success": False, "error": "无效的TAR/ZIP文件"})
         
         # 7Z格式
         elif ext.endswith('.7z'):
             try:
                 import py7zr
                 with py7zr.SevenZipFile(temp_path, 'r') as sz_ref:
+                    # 使用 py7zr 的 extractall
                     sz_ref.extractall(target_dir)
                     extracted = True
                     # py7zr不提供文件计数，设为-1
                     total_files = -1
+                    # 修复7z解压后的乱码文件名
+                    _walk_and_fix_encoding(target_dir)
             except ImportError:
-                return jsonify({
-                    "success": False, 
-                    "error": "7Z格式暂不支持，请安装 py7zr 库：pip install py7zr"
-                })
+                # 检查是否可以通过命令行调用 7z
+                import subprocess
+                try:
+                    # 尝试使用系统安装的 7z.exe
+                    result = subprocess.run(
+                        ['7z', 'x', '-y', f'-o{target_dir}', temp_path],
+                        capture_output=True, text=True, timeout=300
+                    )
+                    if result.returncode == 0:
+                        extracted = True
+                        total_files = -1
+                        _walk_and_fix_encoding(target_dir)
+                    else:
+                        raise Exception("7z command failed")
+                except FileNotFoundError:
+                    return jsonify({
+                        "success": False,
+                        "error": "7Z格式需要安装 py7zr 库。请运行: pip install py7zr"
+                    })
+                except Exception:
+                    return jsonify({
+                        "success": False,
+                        "error": "7Z格式解压失败，请安装 py7zr 库：pip install py7zr"
+                    })
+            except Exception as e:
+                return jsonify({"success": False, "error": f"无效的7Z文件: {str(e)}"})
+
+        # XZ格式（单文件）
+        elif ext.endswith('.xz'):
+            try:
+                import lzma
+                # XZ通常是tar.xz的简写，先尝试作为tar.xz处理
+                if tarfile.is_tarfile(temp_path):
+                    with tarfile.open(temp_path, 'r:xz') as tar_ref:
+                        tar_ref.extractall(target_dir)
+                        extracted = True
+                else:
+                    raise Exception("不是有效的tar.xz文件")
             except Exception:
-                return jsonify({"success": False, "error": "无效的7Z文件"})
+                return jsonify({
+                    "success": False,
+                    "error": "XZ格式解压失败，请先将文件转换为ZIP格式后重试"
+                })
+
+        # RAR格式（增强支持）
+        elif ext.endswith('.rar'):
+            try:
+                import rarfile
+                with rarfile.RarFile(temp_path, 'r') as rar_ref:
+                    rar_ref.extractall(target_dir)
+                    extracted = True
+                    # 修复RAR解压后的乱码
+                    _walk_and_fix_encoding(target_dir)
+            except ImportError:
+                # 尝试用命令行 rar
+                import subprocess
+                try:
+                    result = subprocess.run(
+                        ['unrar', 'x', '-y', temp_path, target_dir],
+                        capture_output=True, text=True, timeout=300
+                    )
+                    if result.returncode == 0:
+                        extracted = True
+                        _walk_and_fix_encoding(target_dir)
+                    else:
+                        raise Exception("unrar failed")
+                except FileNotFoundError:
+                    return jsonify({
+                        "success": False,
+                        "error": "RAR格式暂不支持，请安装 rarfile 库：pip install rarfile\n或使用ZIP格式上传"
+                    })
+                except Exception:
+                    return jsonify({
+                        "success": False,
+                        "error": "RAR格式解压失败，请使用ZIP格式上传"
+                    })
+            except Exception as e:
+                return jsonify({
+                    "success": False,
+                    "error": f"RAR格式解压失败: {str(e)}，请使用ZIP格式上传"
+                })
         
         # 不支持的格式
         else:
@@ -1447,8 +1614,8 @@ def api_upload():
             if os.path.exists(target_dir) and not os.listdir(target_dir):
                 os.rmdir(target_dir)
             return jsonify({
-                "success": False, 
-                "error": f"不支持的格式: {ext}\n支持的格式: .zip, .tar, .tar.gz, .tgz, .tar.bz2, .gz, .bz2, .rar(部分), .7z"
+                "success": False,
+                "error": f"不支持的压缩格式: {ext}\n\n支持的格式：\n• ZIP (.zip)\n• TAR (.tar)\n• TAR.GZ (.tar.gz, .tgz)\n• TAR.BZ2 (.tar.bz2)\n• GZIP (.gz)\n• BZIP2 (.bz2)\n• XZ (.xz)\n• RAR (.rar)\n• 7Z (.7z)\n\n请将文件转换为 ZIP 格式后重试。"
             })
         
         # 删除临时压缩包
